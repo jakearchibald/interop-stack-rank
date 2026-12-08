@@ -85,16 +85,26 @@ export function getStableUnrankedOrder({
   return unranked;
 }
 
-export function useRankingSignals(user: User): {
+export function useRankingSignals(
+  user: User,
+  { readOnly = false }: { readOnly?: boolean } = {},
+): {
   rankedItems: Signal<RankingItem[]>;
   unrankedItems: Signal<RankingItem[]>;
   /** Mutated in place, and saved along with the ranking. */
   pairAnswers: PairAnswers;
 } {
+  // When read-only, unsaved data can't be saved, so show what's on the server,
+  // since that's what's shared.
+  const unsavedData = useMemo(
+    () => (readOnly ? {} : getUnsavedData()),
+    [readOnly],
+  );
+
   const initialRankingIds = useMemo<number[]>(() => {
-    const { ranking } = getUnsavedData();
+    const { ranking } = unsavedData;
     return Array.isArray(ranking) ? ranking : user.rankings;
-  }, [user.rankings]);
+  }, [user.rankings, unsavedData]);
 
   const initialRankedItems = useMemo<RankingItem[]>(() => {
     return initialRankingIds
@@ -103,14 +113,14 @@ export function useRankingSignals(user: User): {
   }, [initialRankingIds]);
 
   const [pairAnswers] = useState<PairAnswers>(() => {
-    const { pairAnswers } = getUnsavedData();
+    const { pairAnswers } = unsavedData;
     const answers = answersFromList(
       Array.isArray(pairAnswers) ? pairAnswers : user.pairAnswers,
     );
 
     // Queue answers from before they were saved to the server. The ranker
     // saves unsaved data on load.
-    if (takeLegacyAnswers(answers)) {
+    if (!readOnly && takeLegacyAnswers(answers)) {
       localStorage.setItem(
         'unsavedRanking',
         JSON.stringify({

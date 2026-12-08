@@ -1,1 +1,1 @@
-export const readOnly = false;
+export const readOnly = true;

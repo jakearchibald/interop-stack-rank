@@ -3,6 +3,7 @@ import { useSignal } from '@preact/signals';
 import { useRef } from 'preact/hooks';
 import type { User } from '../../../shared/user-data';
 import { socialImageVersion } from '../../../shared/share';
+import { readOnly } from '../../../shared/config';
 import { socialImageAltText } from '../../../shared/socialImageAlt';
 import { rankingToHTML, rankingToMarkdown } from './formatList';
 import { classes } from '../../utils/classes';
@@ -126,10 +127,17 @@ const Share: FunctionalComponent<Props> = ({ user }) => {
   if (user.rankings.length === 0) {
     return (
       <div class={styles.container}>
-        <p>
-          You haven't ranked anything yet. <a href="/">Rank some proposals</a>,
-          then come back to share them.
-        </p>
+        {readOnly ? (
+          <p>
+            You didn't rank anything, and ranking is now closed, so there's
+            nothing to share. <a href="/">Back to the homepage</a>.
+          </p>
+        ) : (
+          <p>
+            You haven't ranked anything yet.{' '}
+            <a href="/">Rank some proposals</a>, then come back to share them.
+          </p>
+        )}
       </div>
     );
   }

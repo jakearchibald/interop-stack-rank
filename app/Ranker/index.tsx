@@ -140,7 +140,9 @@ const Ranker: FunctionComponent<Props> = ({
   readOnly,
 }) => {
   const containerRef = useRef<HTMLDivElement>(null);
-  const { rankedItems, unrankedItems, pairAnswers } = useRankingSignals(user);
+  const { rankedItems, unrankedItems, pairAnswers } = useRankingSignals(user, {
+    readOnly,
+  });
   const sorting = useSignal(false);
   const tooManyRanked = useComputed(
     () => rankedItems.value.length > recommendedMaxRanked,
@@ -611,7 +613,7 @@ const Ranker: FunctionComponent<Props> = ({
           </div>
         )
       )}
-      {tooManyRanked.value && !tooManyDismissed.value && (
+      {!readOnly && tooManyRanked.value && !tooManyDismissed.value && (
         <div class={styles.tooManyMessage}>
           <p>
             Wow! That's a lot to rank! We recommend ranking{' '}
@@ -631,8 +633,9 @@ const Ranker: FunctionComponent<Props> = ({
       {rankedItems.value.length === 0 ? (
         <div class={styles.noItems} key="no-items">
           <p class={styles.emptyMessage}>
-            Nothing ranked yet. Start by going through the list below, and add
-            all the things you're particularly excited about.
+            {readOnly
+              ? "You didn't rank anything, and ranking is now closed."
+              : "Nothing ranked yet. Start by going through the list below, and add all the things you're particularly excited about."}
           </p>
           {draggingItem.value && (
             <div

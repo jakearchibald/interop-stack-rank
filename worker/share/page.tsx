@@ -8,6 +8,7 @@ import {
   type PublicUser,
 } from '../../shared/share';
 import { plainTitle, socialImageAltText } from '../../shared/socialImageAlt';
+import { readOnly } from '../../shared/config';
 
 /**
  * Renders a shared ranking. The page is entirely rendered here, with no
@@ -47,7 +48,11 @@ export async function renderSharePage(
       <UserRanking
         user={user}
         variant="shared"
-        footer={<a href="/">Make your own ranking</a>}
+        footer={
+          <a href="/">
+            {readOnly ? 'About this ranking' : 'Make your own ranking'}
+          </a>
+        }
       />
     </SiteShell>
   );

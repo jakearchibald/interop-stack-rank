@@ -9,6 +9,7 @@ import type { User } from '../../shared/user-data';
 import { lazyCompute } from '../lazyCompute';
 import SiteShell from './SiteShell';
 import GithubLoginButton from '../GithubLoginButton';
+import { readOnly } from '../../shared/config';
 import Toasts from '../Toasts';
 import { pushToastMessage } from '../Toasts/useToastData';
 
@@ -40,9 +41,11 @@ const AppInner: FunctionalComponent<AppInnerProps> = ({
         }
       >
         {children}
-        <div class={styles.mainLoginButton}>
-          <GithubLoginButton>Sign in with GitHub</GithubLoginButton>
-        </div>
+        {!readOnly && (
+          <div class={styles.mainLoginButton}>
+            <GithubLoginButton>Sign in with GitHub</GithubLoginButton>
+          </div>
+        )}
         {loggedOutContent}
       </SiteShell>
     );

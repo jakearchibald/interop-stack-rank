@@ -5,6 +5,7 @@ import * as localStyles from './styles.module.css';
 import RankingItem from '../RankingItem';
 import { getStableUnrankedOrder } from '../useRankingSignals';
 import { getLoginURL } from '../../GithubLoginButton';
+import { readOnly } from '../../../shared/config';
 
 /** All items, in a stable random order, for users who aren't logged in. */
 const ReadOnlyItems: FunctionComponent = () => {
@@ -14,7 +15,8 @@ const ReadOnlyItems: FunctionComponent = () => {
     <div class={styles.rankingContainer}>
       <h2 class={styles.sectionTitle}>Proposals</h2>
       <p class={localStyles.signInNote}>
-        <a href={getLoginURL()}>Sign in with GitHub</a> to rank these.
+        <a href={getLoginURL()}>Sign in with GitHub</a>{' '}
+        {readOnly ? 'to review and share your list.' : 'to rank these.'}
       </p>
       <ol class={styles.rankList}>
         {items.map((item) => (
